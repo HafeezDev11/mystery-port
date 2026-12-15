@@ -1,0 +1,27 @@
+.history-page { max-width: 66rem; margin-inline: auto; padding-block: clamp(2rem, 5vw, 4rem); }
+.history-page h1 { font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.05; margin-block: .45rem 1.2rem; }
+.history-page h2, .victory-summary h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); }
+#history-notice:not(:empty), #history-empty { margin-top: 1rem; }
+#history-stats, .victory-summary {
+    margin-block: 1.5rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--border);
+}
+
+.result-stats { display: flex; flex-wrap: wrap; gap: .55rem 1.75rem; margin-block: .65rem; }
+.result-stats dt { color: var(--secondary-text); font-size: .875rem; }
+.result-stats dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.verified-answers { margin-block: .7rem; }
+.verified-answers dd { color: var(--teal-text); }
+.victory-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+#history-save-status:not(:empty), #legacy-status:not(:empty) { margin-top: .55rem; }
+#history-records { padding-left: 1.4rem; }
+#history-records li { border-bottom: 1px solid var(--border); padding-block: .65rem; }
+#history-records summary { cursor: pointer; font-weight: 650; }
+#history-records p, #history-records dl { margin-block: .55rem; }
+#history-records dd { color: var(--teal-text); }
+.record-table { overflow-x: auto; margin-block: .5rem; }
+.record-table table { width: 100%; min-width: 42rem; border-collapse: collapse; text-align: left; }
+.record-table caption { text-align: left; color: var(--secondary-text); }
+.record-table th, .record-table td { padding: .45rem; border-bottom: 1px solid var(--border); }
+.record-table thead { background: var(--navy); color: var(--white); }

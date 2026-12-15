@@ -1,0 +1,6 @@
+[build]
+builder = "RAILPACK"
+
+[deploy]
+startCommand = 'gunicorn --bind "0.0.0.0:$PORT" --workers 1 --threads 2 --no-control-socket app:app'
+healthcheckPath = "/"

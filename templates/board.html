@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Deduction Board — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ranked.css') }}">
+{% endblock %}
+
+{% block header_settings %}{% endblock %}
+
+{% block content %}
+<article class="deduction-board game-board">
+    <header class="game-board-title">
+        <p class="label location">Case {{ case.id }} · {{ case.source }}</p>
+        <h1>Deduction Board</h1>
+    </header>
+    <noscript><p>Enable JavaScript to edit, save and check the deduction board.</p></noscript>
+    <section class="game-hud" aria-label="Investigation status">
+        <dl class="investigation-summary">
+            <div class="player-identity"><dt class="label">Player</dt><dd id="active-player">Unranked</dd></div>
+            <div><dt class="label">Elapsed time</dt><dd id="elapsed-time">00:00:00</dd></div>
+            <div><dt class="label" id="score-label">Score</dt><dd><span id="investigation-score">1,000</span> pts</dd></div>
+            <div><dt class="label">Hints used</dt><dd id="hints-used">0</dd></div>
+            <div><dt class="label">Incorrect submissions</dt><dd id="incorrect-attempts">0</dd></div>
+        </dl>
+        <div class="game-hud-progress">
+            <p class="label">Progress</p>
+            <div class="board-counts" aria-live="polite">
+                <p id="board-count">0 of {{ (categories | length) * (positions | length) }} cells filled</p>
+                <p id="answer-count">0 of {{ questions | length }} questions answered</p>
+            </div>
+            <progress id="board-progress" aria-label="Entry completion" value="0"
+                      max="{{ (categories | length) * (positions | length) + (questions | length) }}"></progress>
+        </div>
+        <div class="board-actions game-hud-actions">
+            <button class="button game-tool" type="button" data-audio-open data-audio-managed aria-haspopup="dialog">Settings</button>
+            <a class="button game-tool" href="{{ url_for('main_menu') }}">Menu</a>
+            <button class="button game-tool" id="new-investigation" type="button" disabled>Start New Investigation</button>
+            <button class="button game-tool" id="open-results" type="button" aria-haspopup="dialog" hidden>View Case Results</button>
+        </div>
+    </section>
+    <p id="ranking-status" role="status"></p>
+    <dialog class="victory-summary" id="victory-summary" aria-labelledby="victory-title">
+        <p class="label location">Case Solved · {{ case.id }}</p>
+        <h2 id="victory-title" tabindex="-1" autofocus>Congratulations!</h2>
+        <p id="victory-ranking" role="status"></p>
+        <dl class="result-stats">
+            <div><dt>Player</dt><dd id="victory-player"></dd></div>
+            <div><dt>Final score</dt><dd id="victory-score"></dd></div>
+            <div><dt>Completion time</dt><dd id="victory-elapsed"></dd></div>
+            <div><dt>Hints used</dt><dd id="victory-hints"></dd></div>
+            <div><dt>Incorrect attempts</dt><dd id="victory-attempts"></dd></div>
+            <div><dt>Completed</dt><dd id="victory-date"></dd></div>
+        </dl>
+        <dl class="verified-answers">
+            {% for question in questions %}
+            <dt>{{ question }}</dt>
+            <dd data-verified-answer></dd>
+            {% endfor %}
+        </dl>
+        <div class="victory-actions">
+            <button class="button button-primary" id="play-again" type="button" data-audio-managed>Play Again</button>
+            <a class="button" href="{{ url_for('leaderboard_page') }}">View Leaderboard</a>
+            <a class="button" href="{{ url_for('main_menu') }}">Main Menu</a>
+        </div>
+        <div class="victory-review">
+            <form method="dialog"><button class="button game-tool" type="submit">Review Board</button></form>
+            <a class="button" href="{{ url_for('investigation_history') }}">View Investigation History</a>
+        </div>
+        <p id="history-save-status" role="status"></p>
+    </dialog>
+    <section class="victory-summary" id="legacy-summary" aria-labelledby="legacy-title" hidden>
+        <h2 id="legacy-title">Saved Completion</h2>
+        <p>Verify the saved board and answers to add this completion to history.</p>
+        <div class="victory-actions">
+            <button class="button" id="verify-saved" type="button" disabled>Verify Saved Board</button>
+        </div>
+        <p id="legacy-status" role="status"></p>
+    </section>
+    <section class="game-harbour" aria-labelledby="harbour-title">
+        <header>
+            <h2 id="harbour-title">Harbour</h2>
+            <p>Positions run from left to right.</p>
+        </header>
+        <ol class="harbour-berths">
+            {% for position in positions %}
+            <li data-position="{{ position }}">
+                <button class="ship-control" type="button" aria-label="Edit ship at position {{ position }}" disabled>
+                    <svg viewBox="0 0 120 56" aria-hidden="true" focusable="false">
+                        <path fill="#fff" d="M20 22h30v17H20zm7-8h19v9H27z"/>
+                        <path class="ship-chimney" d="M34 7h8v8h-8z"/>
+                        <path fill="#153B50" d="M5 37h110l-16 13H22z"/>
+                        <path fill="#EEF5F5" d="M56 25h18v12H56zm21 0h18v12H77z"/>
+                        <path fill="none" stroke="#EEF5F5" stroke-width="2" d="M5 54h26m13 0h38m12 0h22"/>
+                    </svg>
+                    <span>Position {{ position }}</span>
+                </button>
+                <dl class="ship-details">
+                    <div><dt>Origin</dt><dd data-ship-origin>—</dd></div>
+                    <div><dt>Chimney</dt><dd data-ship-chimney>—</dd></div>
+                    <div><dt>Cargo</dt><dd data-ship-cargo>—</dd></div>
+                    <div><dt>Leaves</dt><dd data-ship-departure>—</dd></div>
+                    <div><dt>To</dt><dd data-ship-destination>—</dd></div>
+                </dl>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+    <form id="deduction-form" action="{{ url_for('check_board') }}" method="post"
+          data-start-url="{{ url_for('ranked.start') }}" data-rankings-url="{{ url_for('ranked.rankings') }}"
+          data-briefing-url="{{ url_for('case_briefing', new=1) }}"
+          data-storage-key="mystery-port:{{ case.id }}:deduction:v1" class="game-workbench">
+        <div class="game-deduction">
+            <section aria-labelledby="layout-title">
+                <div class="board-toolbar">
+                    <h2 id="layout-title" tabindex="-1">Ship Layout</h2>
+                    <div class="board-actions">
+                        <button class="button" id="undo" type="button" disabled>Undo</button>
+                        <button class="button" id="redo" type="button" disabled>Redo</button>
+                        <button class="button" id="reset-board" type="button" disabled>Reset Board</button>
+                    </div>
+                </div>
+                <p class="board-note" id="layout-help">Use each value once in its row. Choose “Unassigned” to clear a cell. On a narrow screen, scroll the table sideways. Progress counts entries. Check Answer verifies correctness.</p>
+                <div class="board-table" role="region" aria-labelledby="layout-title" aria-describedby="layout-help" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Attribute</th>
+                                {% for position in positions %}
+                                <th scope="col">Position {{ position }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category, values in categories.items() %}
+                            <tr data-category="{{ category }}">
+                                <th scope="row">{{ category }}</th>
+                                {% for position in positions %}
+                                <td>
+                                    <select aria-label="{{ category }}, position {{ position }}">
+                                        <option value="">Unassigned</option>
+                                        {% for value in values %}
+                                        <option value="{{ value }}">{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <section class="board-hints" aria-labelledby="hint-title">
+                    <h3 id="hint-title">Investigation Hint</h3>
+                    <div class="board-actions">
+                        <button class="button" id="request-hint" type="button" disabled
+                                data-url="{{ url_for('request_hint') }}" aria-describedby="hint-cost hint-status">Request Hint</button>
+                        <span id="hint-cost">100 pts</span>
+                    </div>
+                    <p id="hint-status" role="status"></p>
+                    <div id="hint-panel" hidden>
+                        <p id="hint-message"></p>
+                        <p id="hint-explanation"></p>
+                        <ul id="hint-cells"></ul>
+                        <ul id="hint-clues"></ul>
+                    </div>
+                </section>
+                <a class="clue-link" href="#clue-checklist">Go to evidence</a>
+            </section>
+
+            <section class="board-questions" aria-labelledby="questions-title">
+                <h2 id="questions-title">Assignment Questions</h2>
+                {% for question in questions %}
+                <div class="answer-field">
+                    <label for="answer-{{ loop.index }}">{{ question }}</label>
+                    <select id="answer-{{ loop.index }}" data-answer>
+                        <option value="">Choose a ship</option>
+                        {% for origin in origins %}
+                        <option value="{{ origin }}">{{ origin }} ship</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+                <button class="button button-primary" id="check-solution" type="submit" disabled>Check Answer</button>
+                <p id="board-feedback" role="status"></p>
+                <p id="storage-feedback" role="status"></p>
+            </section>
+        </div>
+        <aside class="board-clues game-evidence" aria-labelledby="clue-checklist">
+            <h2 id="clue-checklist" tabindex="-1">Evidence</h2>
+            <p class="board-note">Tick a clue to mark it for your own reference.</p>
+            <ol class="evidence-scroll" tabindex="0" aria-label="Original clues">
+                {% for statement in statements %}
+                <li><label><input type="checkbox" data-clue><span>{{ statement }}</span></label></li>
+                {% endfor %}
+            </ol>
+            <a class="clue-link" href="#layout-title">Back to ship layout</a>
+        </aside>
+    </form>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/board.js') }}" type="module"></script>
+{% endblock %}

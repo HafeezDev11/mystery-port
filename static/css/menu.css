@@ -1,0 +1,72 @@
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(2.75rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
+}
+
+.hero h1 {
+    margin-block: .7rem .4rem;
+    font-size: clamp(3.2rem, 7vw, 6.5rem);
+    line-height: .98;
+    letter-spacing: -.06em;
+}
+
+.introduction {
+    max-width: 35ch;
+    margin-block: 1.55rem 1.75rem;
+    color: var(--secondary-text);
+    font-size: 1.05rem;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.harbour img { display: block; width: 100%; height: auto; background: var(--navy); }
+
+.harbour figcaption {
+    padding-top: .65rem;
+    color: var(--secondary-text);
+    font-size: .78rem;
+}
+
+.case-record dl {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    border-block: 1px solid var(--border);
+}
+
+.case-record { margin-bottom: clamp(2rem, 5vw, 4.5rem); }
+
+.case-record dl > div { padding: .95rem clamp(.75rem, 2vw, 1.5rem); }
+.case-record dl > div:first-child { padding-left: 0; }
+.case-record dl > div + div { border-left: 1px solid var(--border); }
+.case-record dt { color: var(--secondary-text); }
+.case-record dd { margin-top: .15rem; font: 1.15rem/1.35 var(--heading-font); }
+.case-record .case-status { color: var(--teal-text); font-weight: bold; }
+
+#help-dialog {
+    width: min(100% - 2rem, 31rem);
+    max-height: calc(100% - 2rem);
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid var(--navy);
+    background: var(--paper);
+    color: var(--navy);
+}
+
+#help-dialog::backdrop { background: #172d3dba; }
+#help-dialog h2 { font-size: 2rem; line-height: 1.15; }
+#help-dialog ol { padding-left: 1.4rem; }
+#help-dialog li + li { margin-top: .55rem; }
+#help-dialog p { margin-bottom: 1.25rem; color: var(--secondary-text); }
+
+@media (max-width: 51rem) {
+    .hero { grid-template-columns: 1fr; }
+    .harbour { max-width: 36rem; }
+}
+
+@media (max-width: 25rem) {
+    .case-record dl { grid-template-columns: 1fr; }
+    .case-record dl > div { padding-inline: 0; }
+    .case-record dl > div + div { border-left: 0; border-top: 1px solid var(--border); }
+}

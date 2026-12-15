@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Investigation History — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+{% endblock %}
+
+{% block content %}
+<article class="history-page">
+    <p class="label location">Case {{ case.id }} · {{ case.source }}</p>
+    <h1>Investigation History</h1>
+    <a class="button" href="{{ url_for('deduction_board') }}">Return to Deduction Board</a>
+    <p id="history-notice" role="status"></p>
+    <noscript><p>Enable JavaScript to review investigations saved in this browser.</p></noscript>
+    <p id="history-empty" hidden>No completed investigations yet.</p>
+    <section id="history-stats" aria-labelledby="history-stats-title" hidden>
+        <h2 id="history-stats-title">Personal Bests</h2>
+        <p>Statistics cover the latest 100 retained manual completions.</p>
+        <dl class="result-stats">
+            <div><dt>Retained completions</dt><dd id="history-retained"></dd></div>
+            <div><dt>Highest score</dt><dd id="history-score"></dd></div>
+            <div><dt>Fastest time</dt><dd id="history-elapsed"></dd></div>
+            <div><dt>Fewest hints</dt><dd id="history-hints"></dd></div>
+            <div><dt>Fewest incorrect attempts</dt><dd id="history-attempts"></dd></div>
+        </dl>
+    </section>
+    <ol id="history-records"></ol>
+</article>
+<script type="application/json" id="history-data">{{ {'categories': categories, 'questions': questions} | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}" type="module"></script>
+{% endblock %}

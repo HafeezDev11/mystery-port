@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Records — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+{% endblock %}
+
+{% block content %}
+<article class="evidence">
+    <header class="evidence-heading">
+        <nav aria-label="Case pages">
+            <a class="archive-back" href="{{ url_for('case_briefing') }}">
+                <span aria-hidden="true">←</span> Back to Case Briefing
+            </a>
+
+            <a class="archive-back" href="{{ url_for('deduction_board') }}">
+                Deduction Board <span aria-hidden="true">→</span>
+            </a>
+        </nav>
+
+        <p class="label location">Case {{ case.id }} · {{ case.source }}</p>
+
+        <h1>Evidence Records</h1>
+
+        <p>Use the assignment’s clues to match each ship to its attributes.</p>
+    </header>
+
+    <div class="evidence-layout">
+        <section class="manifest-reference" aria-labelledby="reference-title">
+            <h2 id="reference-title">Manifest Reference</h2>
+
+            <dl>
+                {% for category, values in categories.items() %}
+                <div>
+                    <dt class="label">{{ category }}</dt>
+                    <dd>{{ values | join(', ') }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+        </section>
+
+        <section class="record-list" aria-labelledby="records-title">
+            <h2 id="records-title">Recorded Evidence</h2>
+
+            <p class="schedule-note">Positions run from 1 on the far left to 5 on the far right. “To the left” and “to the right” mean anywhere on that side. “Next to” means one position away.</p>
+
+            <ol>
+                {% for statement in statements %}
+                <li>{{ statement }}</li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Automatic Solver — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/solver.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<article class="solver-page">
+
+    <header class="solver-heading">
+
+        <p class="label location">
+            Case {{ case.id }} · {{ case.source }}
+        </p>
+
+        <h1>Automatic Solver</h1>
+
+        <p>
+            Follow how the original clues narrow the possible ship positions.
+            Solving here reveals the arrangement and both answers.
+        </p>
+
+        <a href="{{ url_for('deduction_board') }}">
+            Back to Deduction Board
+        </a>
+
+    </header>
+
+    <button class="button button-primary"
+            id="solve-puzzle"
+            type="button"
+            data-url="{{ url_for('solver_run') }}"
+            disabled>
+        Solve Puzzle
+    </button>
+
+    <p id="solve-status"
+       class="solver-status"
+       role="status">
+    </p>
+
+    <noscript>
+        <p>Enable JavaScript to run the solver and browse its deductions.</p>
+    </noscript>
+
+    <div id="solver-results" hidden>
+
+        <!-- Deduction Steps -->
+
+        <section class="solver-section"
+                 aria-labelledby="deductions-title">
+
+            <h2 id="deductions-title">Deduction Steps</h2>
+
+            <p>
+                The steps follow the domain reductions recorded
+                by the solver, in execution order.
+            </p>
+
+            <p id="trace-note" hidden>
+                Only the recorded prefix is shown because
+                the trace reached its size limit.
+            </p>
+
+            <div id="step-controls"
+                 class="step-controls"
+                 hidden>
+
+                <button class="button"
+                        id="step-previous"
+                        type="button">
+                    Previous
+                </button>
+
+                <label for="step-picker">
+                    Deduction step
+                </label>
+
+                <select id="step-picker"></select>
+
+                <button class="button"
+                        id="step-next"
+                        type="button">
+                    Next
+                </button>
+
+            </div>
+
+            <div class="step-content"
+                 aria-live="polite"
+                 aria-atomic="true">
+
+                <h3 id="step-title"></h3>
+
+                <p id="step-reason"></p>
+
+                <ul id="step-changes"></ul>
+
+            </div>
+
+        </section>
+
+        <!-- Final Solution -->
+
+        <section class="solver-section"
+                 aria-labelledby="solution-title">
+
+            <h2 id="solution-title">Final Solution</h2>
+
+            <p id="solution-verification"></p>
+
+            <div class="solver-table"
+                 role="region"
+                 aria-labelledby="solution-title"
+                 tabindex="0">
+
+                <table id="solution-table">
+
+                    <caption>
+                        Ship positions from left to right
+                    </caption>
+
+                    <thead></thead>
+
+                    <tbody></tbody>
+
+                </table>
+
+            </div>
+
+            <dl id="solution-answers"
+                class="solver-answers">
+            </dl>
+
+        </section>
+
+    </div>
+
+    <!-- Algorithm Comparison -->
+
+    <details class="solver-section">
+
+        <summary>Algorithm Comparison</summary>
+
+        <p>
+            Each method runs separately with tracing disabled.
+            A stopped search reports only the work performed
+            before reaching its limit.
+        </p>
+
+        <button class="button"
+                id="compare-algorithms"
+                type="button"
+                data-url="{{ url_for('solver_compare') }}"
+                disabled>
+            Run Comparison
+        </button>
+
+        <p id="compare-status"
+           class="solver-status"
+           role="status">
+        </p>
+
+        <div id="comparison-results"
+             class="solver-table"
+             role="region"
+             aria-label="Benchmark results"
+             tabindex="0"
+             hidden>
+
+            <table id="comparison-table">
+
+                <caption>Measured search results</caption>
+
+                <thead></thead>
+
+                <tbody></tbody>
+
+            </table>
+
+        </div>
+
+    </details>
+
+</article>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/solver.js') }}" defer></script>
+
+{% endblock %}

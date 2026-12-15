@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ranked.css') }}">
+{% endblock %}
+
+{% block content %}
+<article id="leaderboard" class="rankings" data-url="{{ url_for('ranked.rankings') }}">
+    <p class="label location">Case {{ case.id }} · {{ case.source }}</p>
+    <h1>Leaderboard</h1>
+    <p>The top 20 players, ranked by best score, then shortest time, then earliest completion.</p>
+    <p>Names are shared display identities. Capitalization and spacing variants of a name share one best result.</p>
+    <p id="personal-rank" role="status"></p>
+    <p id="leaderboard-status" role="status">Loading rankings…</p>
+    <div class="rankings-table" role="region" aria-label="Leaderboard results" tabindex="0">
+        <table hidden aria-label="Top 20 players">
+            <thead><tr>
+                <th scope="col" aria-label="Rank">#</th><th scope="col">Player</th><th scope="col">Score</th>
+                <th scope="col">Time</th><th scope="col" aria-label="Hints used">Hints</th><th scope="col" aria-label="Incorrect attempts">Errors</th>
+            </tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <a class="button" href="{{ url_for('main_menu') }}">Back to Main Menu</a>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/leaderboard.js') }}"></script>
+{% endblock %}

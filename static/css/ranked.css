@@ -1,0 +1,56 @@
+.player-form { margin-top: 1.5rem; }
+.player-form label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.player-form input {
+    width: min(100%, 23rem);
+    padding: .65rem .75rem;
+    border: 1px solid var(--teal);
+    color: var(--navy);
+    background: var(--white);
+    font: inherit;
+}
+.player-form [aria-invalid="true"] { border-color: var(--navy); }
+#player-status, #ranking-status { margin-block: .45rem; overflow-wrap: anywhere; }
+#resume-investigation { display: block; margin-top: .7rem; }
+#resume-investigation[hidden] { display: none; }
+
+.game-hud .player-identity { overflow-wrap: anywhere; }
+.ship-control {
+    display: grid;
+    width: 100%;
+    justify-items: center;
+    gap: .25rem;
+    padding: .25rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.ship-control:not(:disabled):hover { border-color: var(--teal); }
+.ship-control:disabled { cursor: default; }
+.ship-chimney { fill: #7899a4; stroke: #153B50; stroke-width: 1.4; }
+[data-chimney="black"] .ship-chimney { fill: #202326; }
+[data-chimney="blue"] .ship-chimney { fill: #2471b0; }
+[data-chimney="green"] .ship-chimney { fill: #377752; }
+[data-chimney="red"] .ship-chimney { fill: #ad453b; }
+[data-chimney="white"] .ship-chimney { fill: #fff; }
+.ship-details {
+    width: 100%;
+    margin: 0;
+    padding: .25rem;
+    font-size: .75rem;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.ship-details div + div { margin-top: .4rem; }
+.ship-details dt { color: var(--secondary); }
+.ship-details dd { margin: 0; font-weight: 700; }
+
+.rankings { max-width: 62rem; margin-inline: auto; padding-block: 2rem; }
+.rankings-table { overflow-x: auto; margin-block: 1rem 1.5rem; }
+.rankings table { width: 100%; border-collapse: collapse; }
+.rankings th, .rankings td { padding: .6rem .8rem; border-bottom: 1px solid var(--border); text-align: left; }
+.rankings th { background: var(--white); }
+.rankings td:nth-child(2) { overflow-wrap: anywhere; min-width: 7rem; }
+#personal-rank { font-weight: 700; }

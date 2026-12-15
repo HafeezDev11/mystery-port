@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+{% endblock %}
+
+{% block header_settings %}{% endblock %}
+
+{% block content %}
+<section class="game-menu" aria-labelledby="game-title">
+    <div class="game-menu-copy">
+        <p class="label location">{{ case.source }}</p>
+        <h1 id="game-title">Mystery Port</h1>
+        <p class="subtitle">{{ case.title }}</p>
+        <p class="menu-intro">Five ships. Seventeen clues. Deduce who’s carrying what and where each ship is headed.</p>
+        <nav class="menu-options" aria-label="Game menu">
+            <a class="button button-primary" href="{{ url_for('case_briefing') }}">Play Game <span aria-hidden="true">→</span></a>
+            <a class="button" href="{{ url_for('solver_page') }}">Show Solution</a>
+            <a class="button" href="{{ url_for('leaderboard_page') }}">Leaderboard</a>
+            <button class="button" type="button" data-audio-open data-audio-managed aria-haspopup="dialog">Settings</button>
+        </nav>
+        <div class="menu-links">
+            <a href="{{ url_for('investigation_history') }}">Investigation History</a>
+            <button type="button" id="open-help">How to Play</button>
+        </div>
+    </div>
+    <img class="menu-harbour" src="{{ url_for('static', filename='assets/coastal-harbour.svg') }}"
+         width="720" height="640" alt="A cargo ship approaches a harbour with a lighthouse and dockside warehouses.">
+</section>
+
+<dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How to Play</h2>
+    <ol>
+        <li>Read the case briefing for the two assignment questions.</li>
+        <li>Read the evidence alongside the board and match each ship with its attributes.</li>
+        <li>Answer both questions, then select Check Answer.</li>
+    </ol>
+    <form method="dialog">
+        <button class="button button-primary" type="submit" autofocus>Close</button>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>
+{% endblock %}

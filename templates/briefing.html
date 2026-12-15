@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Case Briefing — Mystery Port{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ranked.css') }}">
+{% endblock %}
+
+{% block content %}
+<article class="briefing game-briefing">
+    <p class="label location">Case {{ case.id }} · {{ case.source }}</p>
+    <h1>Case Briefing</h1>
+    <p class="subtitle">{{ case.title }}</p>
+    <p>{{ introduction }}</p>
+    <section aria-labelledby="mission-title">
+        <h2 id="mission-title">Your Mission</h2>
+        <ol>
+            {% for question in questions %}
+            <li>{{ question }}</li>
+            {% endfor %}
+        </ol>
+    </section>
+    <section aria-labelledby="instructions-title">
+        <h2 id="instructions-title">How to Play</h2>
+        <ol>
+            <li>Read the 17 clues and tick them as you work through them.</li>
+            <li>Assign one value from each category to each ship, from position 1 on the left to position 5 on the right.</li>
+            <li>Answer both questions, then select Check Answer to verify the board.</li>
+        </ol>
+    </section>
+    <form id="player-form" class="player-form" action="{{ url_for('deduction_board') }}" novalidate>
+        <label for="player-name">Player Name</label>
+        <input id="player-name" placeholder="Enter your name" autocomplete="nickname" enterkeyhint="go"
+               required disabled aria-describedby="player-status">
+        <p id="player-status" role="status"></p>
+        <div class="briefing-actions">
+            <button class="button button-primary" type="submit" disabled>Continue <span aria-hidden="true">→</span></button>
+            <a class="button" href="{{ url_for('main_menu') }}">Back to Main Menu</a>
+        </div>
+    </form>
+    <a id="resume-investigation" href="{{ url_for('deduction_board') }}" hidden>Resume unranked investigation</a>
+    <noscript><p>Enable JavaScript to start or resume an investigation.</p></noscript>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/briefing.js') }}"></script>
+{% endblock %}

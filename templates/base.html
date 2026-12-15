@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <title>{% block title %}Mystery Port — {{ case.title }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/audio.css') }}">
+    {% block styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="game-header">
+        <div class="wrap game-header-inner">
+            <a class="wordmark" href="{{ url_for('main_menu') }}" aria-label="Mystery Port main menu">Mystery Port</a>
+            <span class="label">Case {{ case.id }}</span>
+            {% block header_settings %}
+            <button class="button game-tool" type="button" data-audio-open data-audio-managed aria-haspopup="dialog">Settings</button>
+            {% endblock %}
+        </div>
+    </header>
+
+    <main class="wrap" id="main" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="wrap site-footer">CSC510 — Discrete Structures Project</footer>
+
+    <dialog class="audio-settings" id="audio-settings" aria-labelledby="audio-title">
+        <div class="settings-heading">
+            <h2 id="audio-title">Audio Settings</h2>
+            <form method="dialog">
+                <button class="button game-tool" type="submit" autofocus>Close Settings</button>
+            </form>
+        </div>
+        <div class="audio-options">
+            <label><input type="checkbox" name="muted"> Master mute</label>
+            <label><input type="checkbox" name="music" checked> Background music</label>
+            <label><input type="checkbox" name="effects" checked> Sound effects</label>
+            <div class="audio-volume">
+                <label for="music-volume">Music volume</label><output for="music-volume">20%</output>
+                <input type="range" id="music-volume" name="musicVolume" min="0" max="100" value="20">
+            </div>
+            <div class="audio-volume">
+                <label for="effects-volume">Effects volume</label><output for="effects-volume">50%</output>
+                <input type="range" id="effects-volume" name="effectsVolume" min="0" max="100" value="50">
+            </div>
+            <p id="audio-status" role="status"></p>
+            <button class="button" id="audio-defaults" type="button">Restore Audio Defaults</button>
+        </div>
+    </dialog>
+    <audio id="background-music" src="{{ url_for('static', filename='audio/harbour.wav') }}" preload="none" loop></audio>
+    <audio id="sound-effect" data-directory="{{ url_for('static', filename='audio/') }}" preload="none"></audio>
+    <script src="{{ url_for('static', filename='js/audio_settings.js') }}" type="module"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
