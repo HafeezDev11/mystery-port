@@ -1,11 +1,20 @@
+
+# Python virtual environments
 .venv/
 venv/
-.pytest_cache/
+
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
+
+# Testing and coverage
+.pytest_cache/
 .coverage
 htmlcov/
+playwright-report/
+test-results/
 
+# Environment variables and credentials
 .env
 .env.*
 !.env.example
@@ -16,6 +25,7 @@ service-account*.json
 *.key
 *.p12
 
+# Local databases
 /instance/
 *.db
 *.db-*
@@ -24,12 +34,19 @@ service-account*.json
 *.sqlite3
 *.sqlite3-*
 
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Logs and temporary files
 *.log
 *.tmp
 *.swp
 *~
+
+# Operating system files
 Thumbs.db
 .DS_Store
 
-# Ignore backup folders
+# Local project backups
 /*backup*/
